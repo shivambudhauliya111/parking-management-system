@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Parking Management System - Decoupled Architecture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            color: #1a202c;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        header {
+            text-align: center;
+            border-bottom: 3px solid #2b6cb0;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        header h1 {
+            font-size: 2.5rem;
+            color: #2b6cb0;
+        }
+        header p {
+            color: #4a5568;
+            font-size: 1.1rem;
+            margin-top: 8px;
+        }
+        .badge {
+            display: inline-block;
+            background: #2b6cb0;
+            color: white;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin: 4px;
+        }
+        .badge-green {
+            background: #48bb78;
+        }
+        .download-section {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: #ebf8ff;
+            border-radius: 12px;
+            border: 2px dashed #2b6cb0;
+        }
+        .download-btn {
+            display: inline-block;
+            background: #2b6cb0;
+            color: white;
+            padding: 14px 40px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-decoration: none;
+            transition: background 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        .download-btn:hover {
+            background: #1a4d7a;
+        }
+        .file-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+        .file-tag {
+            background: #2b6cb0;
+            color: white;
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+        .section {
+            margin-top: 30px;
+        }
+        .section h2 {
+            color: #2d3748;
+            border-left: 5px solid #2b6cb0;
+            padding-left: 15px;
+            margin-bottom: 15px;
+            font-size: 1.6rem;
+        }
+        .section h2 .layer-order {
+            font-size: 0.8rem;
+            color: #718096;
+            font-weight: normal;
+            margin-left: 12px;
+        }
+        .code-block {
+            background: #1a202c;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 25px;
+            overflow-x: auto;
+            position: relative;
+        }
+        .code-block code {
+            color: #e2e8f0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            white-space: pre;
+        }
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #2d3748;
+            padding: 8px 16px;
+            border-radius: 10px 10px 0 0;
+            margin-bottom: 0;
+        }
+        .code-header span {
+            color: #a0aec0;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+        .code-header .copy-btn {
+            background: transparent;
+            border: 1px solid #4a5568;
+            color: #a0aec0;
+            padding: 4px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+        }
+        .code-header .copy-btn:hover {
+            background: #4a5568;
+            color: white;
+        }
+        .code-block pre {
+            margin: 0;
+        }
+        .keyword { color: #f92672; }
+        .string { color: #a6e22e; }
+        .comment { color: #75715e; font-style: italic; }
+        .annotation { color: #66d9ef; }
+        .class-name { color: #e6db74; }
+        .method { color: #66d9ef; }
+        .number { color: #ae81ff; }
+        .package { color: #f8f8f2; }
+        .import { color: #f8f8f2; }
+        .structure-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .structure-card {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 16px;
+            border: 1px solid #e2e8f0;
+            position: relative;
+        }
+        .structure-card .layer-number {
+            position: absolute;
+            top: -10px;
+            right: 10px;
+            background: #2b6cb0;
+            color: white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        .structure-card h4 {
+            color: #2b6cb0;
+            margin-bottom: 8px;
+        }
+        .structure-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        .structure-card li {
+            padding: 3px 0;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #4a5568;
+        }
+        .structure-card li::before {
+            content: "📄 ";
+        }
+        .decoupling-note {
+            background: #f0fff4;
+            border-left: 4px solid #48bb78;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .decoupling-note strong {
+            color: #276749;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e2e8f0;
+            color: #718096;
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #48bb78;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.5s ease;
+            z-index: 999;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .layer-badge {
+            display: inline-block;
+            background: #e2e8f0;
+            color: #2d3748;
+            padding: 1px 10px;
+            border-radius: 10px;
+            font-size: 0.65rem;
+            font-weight: bold;
+            margin-left: 8px;
+            font-family: sans-serif;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .comparison-table th {
+            background: #2b6cb0;
+            color: white;
+            padding: 10px;
+            text-align: left;
+        }
+        .comparison-table td {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .comparison-table tr:nth-child(even) {
+            background: #f7fafc;
+        }
+        .comparison-table .bad-old {
+            color: #e53e3e;
+            font-weight: bold;
+        }
+        .comparison-table .badge-new {
+            color: #48bb78;
+            font-weight: bold;
+        }
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            header h1 { font-size: 1.8rem; }
+            .code-block code { font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <header>
+        <h1>🚗 Parking Management System</h1>
+        <p>Decoupled Layered Architecture with Separate Classes</p>
+        <div style="margin-top: 10px;">
+            <span class="badge">Java 8+</span>
+            <span class="badge">Decoupled Design</span>
+            <span class="badge badge-green">SOLID Principles</span>
+            <span class="badge">Console App</span>
+        </div>
+    </header>
+
+    <!-- Download Section -->
+    <div class="download-section">
+        <h3 style="color: #2b6cb0; margin-bottom: 10px;">📦 Download Complete Project</h3>
+        <p style="color: #4a5568; margin-bottom: 15px;">
+            Includes all source files with decoupled classes and separate repositories.
+        </p>
+        <button class="download-btn" onclick="downloadProject()">
+            ⬇️ Download ParkingSystem-Decoupled.zip
+        </button>
+        <div class="file-list">
+            <span class="file-tag">Vehicle.java</span>
+            <span class="file-tag">ParkingSlot.java</span>
+            <span class="file-tag">ParkingAssignment.java</span>
+            <span class="file-tag">VehicleRepository.java</span>
+            <span class="file-tag">ParkingSlotRepository.java</span>
+            <span class="file-tag">ParkingAssignmentRepository.java</span>
+            <span class="file-tag">ParkingService.java</span>
+            <span class="file-tag">ParkingApp.java</span>
+        </div>
+    </div>
+
+    <!-- Decoupling Explanation -->
+    <div class="decoupling-note">
+        <strong>✅ Decoupled Design:</strong> 
+        Vehicle and ParkingSlot are now <strong>independent</strong> entities. 
+        A separate <strong>ParkingAssignment</strong> class acts as a bridge, storing only the relationship (vehicleId ↔ slotNumber).
+        This follows the <strong>Single Responsibility Principle</strong> and makes the system more maintainable.
+    </div>
+
+    <!-- Comparison Table -->
+    <div class="section">
+        <h2>🔀 Before vs After Decoupling</h2>
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>Component</th>
+                    <th>❌ Before (Tightly Coupled)</th>
+                    <th>✅ After (Decoupled)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Vehicle</strong></td>
+                    <td>Had <code>allocatedSlot</code> field</td>
+                    <td>No knowledge of parking slots</td>
+                </tr>
+                <tr>
+                    <td><strong>ParkingSlot</strong></td>
+                    <td>Had <code>Vehicle</code> reference</td>
+                    <td>No knowledge of vehicles</td>
+                </tr>
+                <tr>
+                    <td><strong>Repository</strong></td>
+                    <td>Single repository managing both</td>
+                    <td>Separate repositories for each entity</td>
+                </tr>
+                <tr>
+                    <td><strong>Relationship</strong></td>
+                    <td>Stored inside entities</td>
+                    <td>Stored in <code>ParkingAssignment</code> bridge class</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Project Structure -->
+    <div class="section">
+        <h2>📂 Project Structure <span class="layer-order">(Decoupled Design)</span></h2>
+        <div class="structure-grid">
+            <div class="structure-card">
+                <span class="layer-number">1</span>
+                <h4>model</h4>
+                <ul>
+                    <li>Vehicle.java</li>
+                    <li>ParkingSlot.java</li>
+                    <li>ParkingAssignment.java</li>
+                </ul>
+                <div style="font-size:0.7rem;color:#718096;margin-top:6px;">⬇ Independent entities</div>
+            </div>
+            <div class="structure-card">
+                <span class="layer-number">2</span>
+                <h4>exception</h4>
+                <ul>
+                    <li>SlotNotAvailableException.java</li>
+                    <li>VehicleNotFoundException.java</li>
+                    <li>AssignmentNotFoundException.java</li>
+                </ul>
+            </div>
+            <div class="structure-card">
+                <span class="layer-number">3</span>
+                <h4>utility</h4>
+                <ul>
+                    <li>ParkingUtility.java</li>
+                    <li>ValidationUtility.java</li>
+                </ul>
+            </div>
+            <div class="structure-card">
+                <span class="layer-number">4</span>
+                <h4>repository</h4>
+                <ul>
+                    <li>VehicleRepository.java</li>
+                    <li>VehicleRepositoryImpl.java</li>
+                    <li>ParkingSlotRepository.java</li>
+                    <li>ParkingSlotRepositoryImpl.java</li>
+                    <li>ParkingAssignmentRepository.java</li>
+                    <li>ParkingAssignmentRepositoryImpl.java</li>
+                </ul>
+                <div style="font-size:0.7rem;color:#718096;margin-top:6px;">⬇ Each entity has its own repository</div>
+            </div>
+            <div class="structure-card">
+                <span class="layer-number">5</span>
+                <h4>service</h4>
+                <ul>
+                    <li>ParkingService.java</li>
+                    <li>ParkingServiceImpl.java</li>
+                </ul>
+            </div>
+            <div class="structure-card">
+                <span class="layer-number">6</span>
+                <h4>presentation</h4>
+                <ul>
+                    <li>ParkingApp.java</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- All Code Files -->
+    <div class="section">
+        <h2>📄 Source Code <span class="layer-order">(Model → Exception → Utility → Repository → Service → Presentation)</span></h2>
+
+        <!-- ============================================================ -->
+        <!-- LAYER 1: MODEL -->
+        <!-- ============================================================ -->
+
+        <!-- Vehicle.java -->
+        <div class="code-header">
+            <span>📁 model / Vehicle.java <span class="layer-badge">Layer 1</span></span>
+            <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <div class="code-block" id="code-Vehicle">
+            <pre><code><span class="keyword">package</span> com.parkingmanagement.model;
+
+<span class="keyword">import</span> java.time.LocalDateTime;
+<span class="keyword">import</span> java.time.format.DateTimeFormatter;
+
+<span class="comment">/**
+ * Represents a vehicle with NO knowledge of parking slots.
+ * This class is completely independent and decoupled.
+ */</span>
+<span class="keyword">public class</span> <span class="class-name">Vehicle</span> {
+    <span class="keyword">private</span> String vehicleNumber;
+    <span class="keyword">private</span> String ownerName;
+    <span class="keyword">private</span> String vehicleType;
+    <span class="keyword">private</span> LocalDateTime entryTime;
+
+    <span class="keyword">public</span> <span class="method">Vehicle</span>(String vehicleNumber, String ownerName, String vehicleType) {
+        <span class="keyword">this</span>.vehicleNumber = vehicleNumber;
+        <span class="keyword">this</span>.ownerName = ownerName;
+        <span class="keyword">this</span>.vehicleType = vehicleType;
+        <span class="keyword">this</span>.entryTime = LocalDateTime.now();
+    }
+
+    <span class="comment">// Getters and Setters</span>
+    <span class="keyword">public</span> String <span class="method">getVehicleNumber</span>() { <span class="keyword">return</span> vehicleNumber; }
+    <span class="keyword">public void</span> <span class="method">setVehicleNumber</span>(String vehicleNumber) { <span class="keyword">this</span>.vehicleNumber = vehicleNumber; }
+    
+    <span class="keyword">public</span> String <span class="method">getOwnerName</span>() { <span class="keyword">return</span> ownerName; }
+    <span class="keyword">public void</span> <span class="method">setOwnerName</span>(String ownerName) { <span class="keyword">this</span>.ownerName = ownerName; }
+    
+    <span class="keyword">public</span> String <span class="method">getVehicleType</span>() { <span class="keyword">return</span> vehicleType; }
+    <span class="keyword">public void</span> <span class="method">setVehicleType</span>(String vehicleType) { <span class="keyword">this</span>.vehicleType = vehicleType; }
+    
+    <span class="keyword">public</span> LocalDateTime <span class="method">getEntryTime</span>() { <span class="keyword">return</span> entryTime; }
+    <span class="keyword">public void</span> <span class="method">setEntryTime</span>(LocalDateTime entryTime) { <span class="keyword">this</span>.entryTime = entryTime; }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public</span> String <span class="method">toString</span>() {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(<span class="string">"yyyy-MM-dd HH:mm"</span>);
+        <span class="keyword">return</span> String.format(
+            <span class="string">"Vehicle: %s | Owner: %s | Type: %s | Entry: %s"</span>,
+            vehicleNumber, ownerName, vehicleType, 
+            entryTime.format(formatter)
+        );
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public boolean</span> <span class="method">equals</span>(Object obj) {
+        <span class="keyword">if</span> (<span class="keyword">this</span> == obj) <span class="keyword">return true</span>;
+        <span class="keyword">if</span> (obj == <span class="keyword">null</span> || getClass() != obj.getClass()) <span class="keyword">return false</span>;
+        Vehicle vehicle = (Vehicle) obj;
+        <span class="keyword">return</span> vehicleNumber != <span class="keyword">null</span> && vehicleNumber.equals(vehicle.vehicleNumber);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public int</span> <span class="method">hashCode</span>() {
+        <span class="keyword">return</span> vehicleNumber != <span class="keyword">null</span> ? vehicleNumber.hashCode() : 0;
+    }
+}</code></pre>
+        </div>
+
+        <!-- ParkingSlot.java -->
+        <div class="code-header">
+            <span>📁 model / ParkingSlot.java <span class="layer-badge">Layer 1</span></span>
+            <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <div class="code-block" id="code-ParkingSlot">
+            <pre><code><span class="keyword">package</span> com.parkingmanagement.model;
+
+<span class="comment">/**
+ * Represents a parking slot with NO knowledge of vehicles.
+ * This class is completely independent and decoupled.
+ */</span>
+<span class="keyword">public class</span> <span class="class-name">ParkingSlot</span> {
+    <span class="keyword">private int</span> slotNumber;
+    <span class="keyword">private boolean</span> isAvailable;
+
+    <span class="keyword">public</span> <span class="method">ParkingSlot</span>(<span class="keyword">int</span> slotNumber) {
+        <span class="keyword">this</span>.slotNumber = slotNumber;
+        <span class="keyword">this</span>.isAvailable = <span class="keyword">true</span>;
+    }
+
+    <span class="keyword">public int</span> <span class="method">getSlotNumber</span>() { <span class="keyword">return</span> slotNumber; }
+    <span class="keyword">public void</span> <span class="method">setSlotNumber</span>(<span class="keyword">int</span> slotNumber) { <span class="keyword">this</span>.slotNumber = slotNumber; }
+    
+    <span class="keyword">public boolean</span> <span class="method">isAvailable</span>() { <span class="keyword">return</span> isAvailable; }
+    <span class="keyword">public void</span> <span class="method">setAvailable</span>(<span class="keyword">boolean</span> available) { isAvailable = available; }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public</span> String <span class="method">toString</span>() {
+        <span class="keyword">return</span> String.format(<span class="string">"Slot %d: %s"</span>, slotNumber, isAvailable ? <span class="string">"AVAILABLE"</span> : <span class="string">"OCCUPIED"</span>);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public boolean</span> <span class="method">equals</span>(Object obj) {
+        <span class="keyword">if</span> (<span class="keyword">this</span> == obj) <span class="keyword">return true</span>;
+        <span class="keyword">if</span> (obj == <span class="keyword">null</span> || getClass() != obj.getClass()) <span class="keyword">return false</span>;
+        ParkingSlot that = (ParkingSlot) obj;
+        <span class="keyword">return</span> slotNumber == that.slotNumber;
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public int</span> <span class="method">hashCode</span>() {
+        <span class="keyword">return</span> Integer.hashCode(slotNumber);
+    }
+}</code></pre>
+        </div>
+
+        <!-- ParkingAssignment.java -->
+        <div class="code-header">
+            <span>📁 model / ParkingAssignment.java <span class="layer-badge">Layer 1</span></span>
+            <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <div class="code-block" id="code-ParkingAssignment">
+            <pre><code><span class="keyword">package</span> com.parkingmanagement.model;
+
+<span class="keyword">import</span> java.time.LocalDateTime;
+
+<span class="comment">/**
+ * Bridge class that decouples Vehicle from ParkingSlot.
+ * Only stores the relationship between a vehicle and a slot.
+ */</span>
+<span class="keyword">public class</span> <span class="class-name">ParkingAssignment</span> {
+    <span class="keyword">private</span> String vehicleNumber;
+    <span class="keyword">private int</span> slotNumber;
+    <span class="keyword">private</span> LocalDateTime assignedTime;
+
+    <span class="keyword">public</span> <span class="method">ParkingAssignment</span>(String vehicleNumber, <span class="keyword">int</span> slotNumber) {
+        <span class="keyword">this</span>.vehicleNumber = vehicleNumber;
+        <span class="keyword">this</span>.slotNumber = slotNumber;
+        <span class="keyword">this</span>.assignedTime = LocalDateTime.now();
+    }
+
+    <span class="keyword">public</span> String <span class="method">getVehicleNumber</span>() { <span class="keyword">return</span> vehicleNumber; }
+    <span class="keyword">public void</span> <span class="method">setVehicleNumber</span>(String vehicleNumber) { <span class="keyword">this</span>.vehicleNumber = vehicleNumber; }
+    
+    <span class="keyword">public int</span> <span class="method">getSlotNumber</span>() { <span class="keyword">return</span> slotNumber; }
+    <span class="keyword">public void</span> <span class="method">setSlotNumber</span>(<span class="keyword">int</span> slotNumber) { <span class="keyword">this</span>.slotNumber = slotNumber; }
+    
+    <span class="keyword">public</span> LocalDateTime <span class="method">getAssignedTime</span>() { <span class="keyword">return</span> assignedTime; }
+    <span class="keyword">public void</span> <span class="method">setAssignedTime</span>(LocalDateTime assignedTime) { <span class="keyword">this</span>.assignedTime = assignedTime; }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public</span> String <span class="method">toString</span>() {
+        <span class="keyword">return</span> String.format(<span class="string">"Vehicle %s → Slot %d (since %s)"</span>, 
+            vehicleNumber, slotNumber, assignedTime);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public boolean</span> <span class="method">equals</span>(Object obj) {
+        <span class="keyword">if</span> (<span class="keyword">this</span> == obj) <span class="keyword">return true</span>;
+        <span class="keyword">if</span> (obj == <span class="keyword">null</span> || getClass() != obj.getClass()) <span class="keyword">return false</span>;
+        ParkingAssignment that = (ParkingAssignment) obj;
+        <span class="keyword">return</span> vehicleNumber != <span class="keyword">null</span> && vehicleNumber.equals(that.vehicleNumber);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public int</span> <span class="method">hashCode</span>() {
+        <span class="keyword">return</span> vehicleNumber != <span class="keyword">null</span> ? vehicleNumber.hashCode() : 0;
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- LAYER 2: EXCEPTION -->
+        <!-- ============================================================ -->
+
+        <!-- SlotNotAvailableException.java -->
+        <div class="code-header">
+            <span>📁 exception / SlotNotAvailableException.java <span class="layer-badge">Layer 2</span></span>
+            <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <div class="code-block" id="code-SlotNotAvailableException">
+            <pre><code><span class="keyword">package</span> com.parkingmanagement.exception;
+
+<span class="keyword">public class</span> <span class="class-name">SlotNotAvailableException</span> <span class="keyword">extends</span> Exception {
+    <span class="keyword">public</span> <span class="method">SlotNotAvailableException</span>(String message) {
+        <span class="keyword">super</span>(message);
+    }
+}</code></pre>
+        </div>
+
+        <!-- VehicleNotFoundException.java -->
+        <div class="code-header">
+            <span>📁 exception / VehicleNotFoundException.java <span class="layer-badge">Layer 2</span></span>
+            <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <div class="code-block" id="code-VehicleNotFoundException">
+            <pre><code><span class="keyword">package</span> com.parkingmanagement.exception;
+
+<span class="keyword">public class</span> <span class="class-name">VehicleNotFoundException</span> <span class="keyword">extends</span> Exception {
+    <span class="keyword">public</span> <span class="method">VehicleNotFoundException</span>(String message) {
+        <span class="keyword">super</span>(message);
+    }
+}</code></pre>
+        </div>
+
+        <!-- AssignmentNotFoundException.java -->
+        <div class="code-header">
+            <span>📁 exception / AssignmentNotFoundException.java <span class="layer-badge">Layer 2</span></span>
+            <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <div class="code-block" id="code-AssignmentNotFoundException">
+            <pre><code><span class="keyword">package</span> com.parkingmanagement.exception;
+
+<span class="keyword">public class</span> <span class="class-name">AssignmentNotFoundException</span> <span class="keyword">extends</span> Exception {
+    <span class="keyword">public</span> <span class="method">AssignmentNotFoundException</span>(String message) {
+        <span class="keyword">super</span>(message);
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- LAYER 3: UTILITY -->
+        <!-- ============================================================ -->
+
+        <!-- ParkingUtility.java -->
+        <div class="code-header">
+            <span>📁 utility / ParkingUtility.java <span class="layer-badge">Layer 3</span></span>
+            <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <div class="code-block" id="code-ParkingUtility">
+            <pre><code><span class="keyword">package</span> com.parkingmanagement.utility;
+
+<span class="keyword">import</span> com.parkingmanagement.model.Vehicle;
+<span class="keyword">import</span> com.parkingmanagement.model.ParkingAssignment;
+<span class="keyword">import</span> java.time.Duration;
+<span class="keyword">import</span> java.time.LocalDateTime;
+
+<span class="keyword">public class</span> <span class="class-name">ParkingUtility</span> {
+    
+    <span class="keyword">private static final int</span> BIKE_RATE = 20;
+    <span class="keyword">private static final int</span> CAR_RATE = 50;
+    <span class="keyword">private static final int</span> BUS_RATE = 100;
+
+    <span class="keyword">public static long</span> <span class="method">getParkedHours</span>(LocalDateTime entryTime) {
+        <span class="keyword">if</span> (entryTime == <span class="keyword">null</span>) <span class="keyword">return</span> 0;
+        LocalDateTime now = LocalDateTime.now();
+        Duration duration = Duration.between(entryTime, now);
+        <span class="keyword">long</span> hours = duration.toHours();
+        <span class="keyword">return</span> Math.max(1, hours);
+    }
+
+    <span class="keyword">public static double</span> <span class="method">calculateParkingFee</span>(String vehicleType, LocalDateTime entryTime) {
+        <span class="keyword">if</span> (entryTime == <span class="keyword">null</span>) {
+            <span class="keyword">return</span> 0.0;
+        }
+
+        <span class="keyword">long</span> hours = getParkedHours(entryTime);
+        <span class="keyword">int</span> rate = getRateByType(vehicleType);
+        
+        <span class="keyword">return</span> hours * rate;
+    }
+
+    <span class="keyword">private static int</span> <span class="method">getRateByType</span>(String vehicleType) {
+        <span class="keyword">if</span> (vehicleType == <span class="keyword">null</span>) <span class="keyword">return</span> 0;
+        
+        <span class="keyword">switch</span> (vehicleType.toUpperCase()) {
+            <span class="keyword">case</span> <span class="string">"BIKE"</span>: <span class="keyword">return</span> BIKE_RATE;
+            <span class="keyword">case</span> <span class="string">"CAR"</span>: <span class="keyword">return</span> CAR_RATE;
+            <span class="keyword">case</span> <span class="string">"BUS"</span>: <span class="keyword">return</span> BUS_RATE;
+            <span class="keyword">default</span>: <span class="keyword">return</span> 0;
+        }
+    }
+
+    <span class="keyword">public static</span> String <span class="method">generateReceipt</span>(Vehicle vehicle, ParkingAssignment assignment, <span class="keyword">double</span> fee) {
+        StringBuilder receipt = <span class="keyword">new</span> StringBuilder();
+        receipt.append(<span class="string">"\n========== PARKING RECEIPT ==========\n"</span>);
+        receipt.append(<span class="string">"Vehicle Number: "</span>).append(vehicle.getVehicleNumber()).append(<span class="string">"\n"</span>);
+        receipt.append(<span class="string">"Owner Name: "</span>).append(vehicle.getOwnerName()).append(<span class="string">"\n"</span>);
+        receipt.append(<span class="string">"Vehicle Type: "</span>).append(vehicle.getVehicleType()).append(<span class="string">"\n"</span>);
+        receipt.append(<span class="string">"Slot Number: "</span>).append(assignment.getSlotNumber()).append(<span class="string">"\n"</span>);
+        receipt.append(<span class="string">"Entry Time: "</span>).append(vehicle.getEntryTime()).append(<span class="string">"\n"</span>);
+        receipt.append(<span class="string">"Exit Time: "</span>).append(LocalDateTime.now()).append(<span class="string">"\n"</span>);
+        receipt.append(<span class="string">"Duration: "</span>).append(getParkedHours(vehicle.getEntryTime())).append(<span class="string">" hours\n"</span>);
+        receipt.append(<span class="string">"Total Fee: ₹"</span>).append(String.format(<span class="string">"%.2f"</span>, fee)).append(<span class="string">"\n"</span>);
+        receipt.append(<span class="string">"=====================================\n"</span>);
+        <span class="keyword">return</span> receipt.toString();
+    }
+}</code></pre>
+        </div>
+
+        <!-- ValidationUtility.java -->
+        <div class="code-header">
+            <span>📁 utility / ValidationUtility.java <span class="layer-badge">Layer 3</span></span>
+            <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <div class="code-block" id="code-ValidationUtility">
+            <pre><code><span class="keyword">package</span> com.parkingmanagement.utility;
+
+<span class="keyword">import</span> java.util.regex.Pattern;
+
+<span class="keyword">public class</span> <span class="class-name">ValidationUtility</span> {
+    
+    <span class="keyword">public static boolean</span> <span class="method">isValidVehicleNumber</span>(String vehicleNumber) {
+        <span class="keyword">if</span> (vehicleNumber == <span class="keyword">null</span> || vehicleNumber.trim().isEmpty()) {
+            <span class="keyword">return false</span>;
+        }
+        String pattern = <span class="string">"^[A-Z]{2}[0-9]{2}[A-Z]{2}[0-9]{4}$"</span>;
+        <span class="keyword">return</span> Pattern.matches(pattern, vehicleNumber.toUpperCase());
+    }
+
+    <span class="keyword">public static boolean</span> <span class="method">isValidVehicleType</span>(String vehicleType) {
+        <span class="keyword">if</span> (vehicleType == <span class="keyword">null</span>) <span class="keyword">return false</span>;
+        String type = vehicleType.toUpperCase();
+        <span class="keyword">return</span> type.equals(<span class="string">"BIKE"</span>) || type.equals(<span class="string">"CAR"</span>) || type.equals(<span class="string">"BUS"</span>);
+    }
+
+    <span class="keyword">public static boolean</span> <span class="method">isValidOwnerName</span>(String ownerName) {
+        <span class="keyword">if</span> (ownerName == <span class="keyword">null</span> || ownerName.trim().isEmpty()) {
+            <span class="keyword">return false</span>;
+        }
+        <span class="keyword">return</span> ownerName.matches(<span class="string">"^[A-Za-z\\s]{2,50}$"</span>);
+    }
+
+    <span class="keyword">public static boolean</span> <span class="method">isValidSlotNumber</span>(<span class="keyword">int</span> slotNumber, <span class="keyword">int</span> totalSlots) {
+        <span class="keyword">return</span> slotNumber >= 1 && slotNumber &lt;= totalSlots;
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- LAYER 4: REPOSITORY -->
+        <!-- ============================================================ -->
+
+        <!-- VehicleRepository.java -->
+        <div class="code-header">
+            <span>📁 repository / VehicleRepository.java <span class="layer-badge">Layer 4</span></span>
+            <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <div class="code-block" id="code-VehicleRepository">
+            <pre><code><span class="keyword">package</span> com.parkingmanagement.repository;
+
+<span class="keyword">import</span> com.parkingmanagement.model.Vehicle;
+<span class="keyword">import</span> java.util.List;
+
+<span class="comment">/**
+ * Repository interface for Vehicle entities.
+ * Handles only Vehicle CRUD operations.
+ */</span>
+<span class="keyword">public interface</span> <span class="class-name">VehicleRepository</span> {
+    <span class="keyword">void</span> <span class="method">save</span>(Vehicle vehicle);
+    Vehicle <span class="method">findByNumber</span>(String vehicleNumber);
+    <span class="keyword">boolean</span> <span class="method">delete</span>(String vehicleNumber);
+    List&lt;Vehicle&gt; <span class="method">findAll</span>();
+    <span class="keyword">boolean</span> <span class="method">exists</span>(String vehicleNumber);
+    <span class="keyword">int</span> <span class="method">count</span>();
+}</code></pre>
+        </div>
+
+        <!-- VehicleRepositoryImpl.java -->
+        <div class="code-header">
+            <span>📁 repository / VehicleRepositoryImpl.java <span class="layer-badge">Layer 4</span></span>
+            <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <div class="code-block" id="code-VehicleRepositoryImpl">
+            <pre><code><span class="keyword">package</span> com.parkingmanagement.repository;
+
+<span class="keyword">import</span> com.parkingmanagement.model.Vehicle;
+<span class="keyword">import</span> java.util.*;
+
+<span class="keyword">public class</span> <span class="class-name">VehicleRepositoryImpl</span> <span class="keyword">implements</span> VehicleRepository {
+    <span class="keyword">private</span> Map&lt;String, Vehicle&gt; vehicleStore;
+
+    <span class="keyword">public</span> <span class="method">VehicleRepositoryImpl</span>() {
+        <span class="keyword">this</span>.vehicleStore = <span class="keyword">new</span> HashMap&lt;&gt;();
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public void</span> <span class="method">save</span>(Vehicle vehicle) {
+        <span class="keyword">if</span> (vehicle == <span class="keyword">null</span> || vehicle.getVehicleNumber() == <span class="keyword">null</span>) {
+            <span class="keyword">throw new</span> IllegalArgumentException(<span class="string">"Invalid vehicle"</span>);
+        }
+        vehicleStore.put(vehicle.getVehicleNumber().toUpperCase(), vehicle);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public</span> Vehicle <span class="method">findByNumber</span>(String vehicleNumber) {
+        <span class="keyword">if</span> (vehicleNumber == <span class="keyword">null</span>) <span class="keyword">return null</span>;
+        <span class="keyword">return</span> vehicleStore.get(vehicleNumber.toUpperCase());
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public boolean</span> <span class="method">delete</span>(String vehicleNumber) {
+        <span class="keyword">if</span> (vehicleNumber == <span class="keyword">null</span>) <span class="keyword">return false</span>;
+        <span class="keyword">return</span> vehicleStore.remove(vehicleNumber.toUpperCase()) != <span class="keyword">null</span>;
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public</span> List&lt;Vehicle&gt; <span class="method">findAll</span>() {
+        <span class="keyword">return new</span> ArrayList&lt;&gt;(vehicleStore.values());
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public boolean</span> <span class="method">exists</span>(String vehicleNumber) {
+        <span class="keyword">if</span> (vehicleNumber == <span class="keyword">null</span>) <span class="keyword">return false</span>;
+        <span class="keyword">return</span> vehicleStore.containsKey(vehicleNumber.toUpperCase());
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public int</span> <span class="method">count</span>() {
+        <span class="keyword">return</span> vehicleStore.size();
+    }
+}</code></pre>
+        </div>
+
+        <!-- ParkingSlotRepository.java -->
+        <div class="code-header">
+            <span>📁 repository / ParkingSlotRepository.java <span class="layer-badge">Layer 4</span></span>
+            <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <div class="code-block" id="code-ParkingSlotRepository">
+            <pre><code><span class="keyword">package</span> com.parkingmanagement.repository;
+
+<span class="keyword">import</span> com.parkingmanagement.model.ParkingSlot;
+<span class="keyword">import</span> java.util.List;
+
+<span class="comment">/**
+ * Repository interface for ParkingSlot entities.
+ * Handles only ParkingSlot CRUD operations.
+ */</span>
+<span class="keyword">public interface</span> <span class="class-name">ParkingSlotRepository</span> {
+    <span class="keyword">void</span> <span class="method">save</span>(ParkingSlot slot);
+    ParkingSlot <span class="method">findByNumber</span>(<span class="keyword">int</span> slotNumber);
+    List&lt;ParkingSlot&gt; <span class="method">findAll</span>();
+    List&lt;ParkingSlot&gt; <span class="method">findAvailableSlots</span>();
+    List&lt;ParkingSlot&gt; <span class="method">findOccupiedSlots</span>();
+    <span class="keyword">int</span> <span class="method">getAvailableCount</span>();
+    <span class="keyword">int</span> <span class="method">getTotalSlots</span>();
+    <span class="keyword">void</span> <span class="method">markOccupied</span>(<span class="keyword">int</span> slotNumber);
+    <span class="keyword">void</span> <span class="method">markAvailable</span>(<span class="keyword">int</span> slotNumber);
+    <span class="keyword">boolean</span> <span class="method">isSlotAvailable</span>(<span class="keyword">int</span> slotNumber);
+}</code></pre>
+        </div>
+
+        <!-- ParkingSlotRepositoryImpl.java -->
+        <div class="code-header">
+            <span>📁 repository / ParkingSlotRepositoryImpl.java <span class="layer-badge">Layer 4</span></span>
+            <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <div class="code-block" id="code-ParkingSlotRepositoryImpl">
+            <pre><code><span class="keyword">package</span> com.parkingmanagement.repository;
+
+<span class="keyword">import</span> com.parkingmanagement.model.ParkingSlot;
+<span class="keyword">import</span> java.util.*;
+<span class="keyword">import</span> java.util.stream.Collectors;
+
+<span class="keyword">public class</span> <span class="class-name">ParkingSlotRepositoryImpl</span> <span class="keyword">implements</span> ParkingSlotRepository {
+    <span class="keyword">private</span> Map&lt;Integer, ParkingSlot&gt; slotStore;
+    <span class="keyword">private static final int</span> TOTAL_SLOTS = 10;
+
+    <span class="keyword">public</span> <span class="method">ParkingSlotRepositoryImpl</span>() {
+        <span class="keyword">this</span>.slotStore = <span class="keyword">new</span> HashMap&lt;&gt;();
+        <span class="keyword">for</span> (<span class="keyword">int</span> i = 1; i &lt;= TOTAL_SLOTS; i++) {
+            slotStore.put(i, <span class="keyword">new</span> ParkingSlot(i));
+        }
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public void</span> <span class="method">save</span>(ParkingSlot slot) {
+        <span class="keyword">if</span> (slot == <span class="keyword">null</span>) <span class="keyword">return</span>;
+        slotStore.put(slot.getSlotNumber(), slot);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public</span> ParkingSlot <span class="method">findByNumber</span>(<span class="keyword">int</span> slotNumber) {
+        <span class="keyword">return</span> slotStore.get(slotNumber);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public</span> List&lt;ParkingSlot&gt; <span class="method">findAll</span>() {
+        <span class="keyword">return new</span> ArrayList&lt;&gt;(slotStore.values());
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public</span> List&lt;ParkingSlot&gt; <span class="method">findAvailableSlots</span>() {
+        <span class="keyword">return</span> slotStore.values().stream()
+            .filter(ParkingSlot::isAvailable)
+            .collect(Collectors.toList());
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public</span> List&lt;ParkingSlot&gt; <span class="method">findOccupiedSlots</span>() {
+        <span class="keyword">return</span> slotStore.values().stream()
+            .filter(slot -> !slot.isAvailable())
+            .collect(Collectors.toList());
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public int</span> <span class="method">getAvailableCount</span>() {
+        <span class="keyword">return</span> (<span class="keyword">int</span>) slotStore.values().stream()
+            .filter(ParkingSlot::isAvailable)
+            .count();
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public int</span> <span class="method">getTotalSlots</span>() {
+        <span class="keyword">return</span> TOTAL_SLOTS;
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public void</span> <span class="method">markOccupied</span>(<span class="keyword">int</span> slotNumber) {
+        ParkingSlot slot = slotStore.get(slotNumber);
+        <span class="keyword">if</span> (slot != <span class="keyword">null</span>) {
+            slot.setAvailable(<span class="keyword">false</span>);
+        }
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public void</span> <span class="method">markAvailable</span>(<span class="keyword">int</span> slotNumber) {
+        ParkingSlot slot = slotStore.get(slotNumber);
+        <span class="keyword">if</span> (slot != <span class="keyword">null</span>) {
+            slot.setAvailable(<span class="keyword">true</span>);
+        }
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public boolean</span> <span class="method">isSlotAvailable</span>(<span class="keyword">int</span> slotNumber) {
+        ParkingSlot slot = slotStore.get(slotNumber);
+        <span class="keyword">return</span> slot != <span class="keyword">null</span> && slot.isAvailable();
+    }
+}</code></pre>
+        </div>
+
+        <!-- ParkingAssignmentRepository.java -->
+        <div class="code-header">
+            <span>📁 repository / ParkingAssignmentRepository.java <span class="layer-badge">Layer 4</span></span>
+            <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <div class="code-block" id="code-ParkingAssignmentRepository">
+            <pre><code><span class="keyword">package</span> com.parkingmanagement.repository;
+
+<span class="keyword">import</span> com.parkingmanagement.model.ParkingAssignment;
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.Optional;
+
+<span class="comment">/**
+ * Repository interface for ParkingAssignment (bridge table).
+ * Manages the relationship between vehicles and slots.
+ */</span>
+<span class="keyword">public interface</span> <span class="class-name">ParkingAssignmentRepository</span> {
+    <span class="keyword">void</span> <span class="method">assign</span>(ParkingAssignment assignment);
+    <span class="keyword">void</span> <span class="method">unassign</span>(String vehicleNumber);
+    Optional&lt;ParkingAssignment&gt; <span class="method">findByVehicleNumber</span>(String vehicleNumber);
+    Optional&lt;ParkingAssignment&gt; <span class="method">findBySlotNumber</span>(<span class="keyword">int</span> slotNumber);
+    List&lt;ParkingAssignment&gt; <span class="method">findAll</span>();
+    <span class="keyword">boolean</span> <span class="method">isVehicleParked</span>(String vehicleNumber);
+    <span class="keyword">boolean</span> <span class="method">isSlotOccupied</span>(<span class="keyword">int</span> slotNumber);
+    <span class="keyword">int</span> <span class="method">getOccupiedCount</span>();
+    <span class="keyword">void</span> <span class="method">clearAll</span>();
+}</code></pre>
+        </div>
+
+        <!-- ParkingAssignmentRepositoryImpl.java -->
+        <div class="code-header">
+            <span>📁 repository / ParkingAssignmentRepositoryImpl.java <span class="layer-badge">Layer 4</span></span>
+            <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <div class="code-block" id="code-ParkingAssignmentRepositoryImpl">
+            <pre><code><span class="keyword">package</span> com.parkingmanagement.repository;
+
+<span class="keyword">import</span> com.parkingmanagement.model.ParkingAssignment;
+<span class="keyword">import</span> java.util.*;
+<span class="keyword">import</span> java.util.concurrent.ConcurrentHashMap;
+
+<span class="keyword">public class</span> <span class="class-name">ParkingAssignmentRepositoryImpl</span> <span class="keyword">implements</span> ParkingAssignmentRepository {
+    <span class="keyword">private</span> Map&lt;String, ParkingAssignment&gt; vehicleToAssignment;
+    <span class="keyword">private</span> Map&lt;Integer, ParkingAssignment&gt; slotToAssignment;
+
+    <span class="keyword">public</span> <span class="method">ParkingAssignmentRepositoryImpl</span>() {
+        <span class="keyword">this</span>.vehicleToAssignment = <span class="keyword">new</span> ConcurrentHashMap&lt;&gt;();
+        <span class="keyword">this</span>.slotToAssignment = <span class="keyword">new</span> ConcurrentHashMap&lt;&gt;();
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public void</span> <span class="method">assign</span>(ParkingAssignment assignment) {
+        <span class="keyword">if</span> (assignment == <span class="keyword">null</span> || assignment.getVehicleNumber() == <span class="keyword">null</span>) {
+            <span class="keyword">throw new</span> IllegalArgumentException(<span class="string">"Invalid assignment"</span>);
+        }
+        String key = assignment.getVehicleNumber().toUpperCase();
+        vehicleToAssignment.put(key, assignment);
+        slotToAssignment.put(assignment.getSlotNumber(), assignment);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public void</span> <span class="method">unassign</span>(String vehicleNumber) {
+        <span class="keyword">if</span> (vehicleNumber == <span class="keyword">null</span>) <span class="keyword">return</span>;
+        String key = vehicleNumber.toUpperCase();
+        ParkingAssignment removed = vehicleToAssignment.remove(key);
+        <span class="keyword">if</span> (removed != <span class="keyword">null</span>) {
+            slotToAssignment.remove(removed.getSlotNumber());
+        }
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public</span> Optional&lt;ParkingAssignment&gt; <span class="method">findByVehicleNumber</span>(String vehicleNumber) {
+        <span class="keyword">if</span> (vehicleNumber == <span class="keyword">null</span>) <span class="keyword">return</span> Optional.empty();
+        <span class="keyword">return</span> Optional.ofNullable(vehicleToAssignment.get(vehicleNumber.toUpperCase()));
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public</span> Optional&lt;ParkingAssignment&gt; <span class="method">findBySlotNumber</span>(<span class="keyword">int</span> slotNumber) {
+        <span class="keyword">return</span> Optional.ofNullable(slotToAssignment.get(slotNumber));
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public</span> List&lt;ParkingAssignment&gt; <span class="method">findAll</span>() {
+        <span class="keyword">return new</span> ArrayList&lt;&gt;(vehicleToAssignment.values());
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public boolean</span> <span class="method">isVehicleParked</span>(String vehicleNumber) {
+        <span class="keyword">if</span> (vehicleNumber == <span class="keyword">null</span>) <span class="keyword">return false</span>;
+        <span class="keyword">return</span> vehicleToAssignment.containsKey(vehicleNumber.toUpperCase());
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public boolean</span> <span class="method">isSlotOccupied</span>(<span class="keyword">int</span> slotNumber) {
+        <span class="keyword">return</span> slotToAssignment.containsKey(slotNumber);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public int</span> <span class="method">getOccupiedCount</span>() {
+        <span class="keyword">return</span> vehicleToAssignment.size();
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public void</span> <span class="method">clearAll</span>() {
+        vehicleToAssignment.clear();
+        slotToAssignment.clear();
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- LAYER 5: SERVICE -->
+        <!-- ============================================================ -->
+
+        <!-- ParkingService.java -->
+        <div class="code-header">
+            <span>📁 service / ParkingService.java <span class="layer-badge">Layer 5</span></span>
+            <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <div class="code-block" id="code-ParkingService">
+            <pre><code><span class="keyword">package</span> com.parkingmanagement.service;
+
+<span class="keyword">import</span> com.parkingmanagement.model.Vehicle;
+<span class="keyword">import</span> com.parkingmanagement.exception.SlotNotAvailableException;
+<span class="keyword">import</span> com.parkingmanagement.exception.VehicleNotFoundException;
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.Map;
+
+<span class="keyword">public interface</span> <span class="class-name">ParkingService</span> {
+    <span class="keyword">void</span> <span class="method">parkVehicle</span>(String vehicleNumber, String ownerName, String vehicleType) 
+            <span class="keyword">throws</span> SlotNotAvailableException;
+    
+    <span class="keyword">double</span> <span class="method">removeVehicle</span>(String vehicleNumber) 
+            <span class="keyword">throws</span> VehicleNotFoundException;
+    
+    Vehicle <span class="method">searchVehicle</span>(String vehicleNumber) 
+            <span class="keyword">throws</span> VehicleNotFoundException;
+    
+    List&lt;Vehicle&gt; <span class="method">viewAllVehicles</span>();
+    
+    <span class="keyword">int</span> <span class="method">availableSlots</span>();
+    
+    <span class="keyword">double</span> <span class="method">calculateFee</span>(String vehicleNumber) 
+            <span class="keyword">throws</span> VehicleNotFoundException;
+    
+    <span class="keyword">void</span> <span class="method">displayParkingStatus</span>();
+    
+    Map&lt;String, Integer&gt; <span class="method">getParkingMap</span>();
+}</code></pre>
+        </div>
+
+        <!-- ParkingServiceImpl.java -->
+        <div class="code-header">
+            <span>📁 service / ParkingServiceImpl.java <span class="layer-badge">Layer 5</span></span>
+            <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <div class="code-block" id="code-ParkingServiceImpl">
+            <pre><code><span class="keyword">package</span> com.parkingmanagement.service;
+
+<span class="keyword">import</span> com.parkingmanagement.model.Vehicle;
+<span class="keyword">import</span> com.parkingmanagement.model.ParkingAssignment;
+<span class="keyword">import</span> com.parkingmanagement.repository.*;
+<span class="keyword">import</span> com.parkingmanagement.utility.ParkingUtility;
+<span class="keyword">import</span> com.parkingmanagement.utility.ValidationUtility;
+<span class="keyword">import</span> com.parkingmanagement.exception.SlotNotAvailableException;
+<span class="keyword">import</span> com.parkingmanagement.exception.VehicleNotFoundException;
+
+<span class="keyword">import</span> java.util.*;
+<span class="keyword">import</span> java.util.stream.Collectors;
+
+<span class="keyword">public class</span> <span class="class-name">ParkingServiceImpl</span> <span class="keyword">implements</span> ParkingService {
+    <span class="keyword">private</span> VehicleRepository vehicleRepository;
+    <span class="keyword">private</span> ParkingSlotRepository slotRepository;
+    <span class="keyword">private</span> ParkingAssignmentRepository assignmentRepository;
+
+    <span class="keyword">public</span> <span class="method">ParkingServiceImpl</span>() {
+        <span class="keyword">this</span>.vehicleRepository = <span class="keyword">new</span> VehicleRepositoryImpl();
+        <span class="keyword">this</span>.slotRepository = <span class="keyword">new</span> ParkingSlotRepositoryImpl();
+        <span class="keyword">this</span>.assignmentRepository = <span class="keyword">new</span> ParkingAssignmentRepositoryImpl();
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public void</span> <span class="method">parkVehicle</span>(String vehicleNumber, String ownerName, String vehicleType) 
+            <span class="keyword">throws</span> SlotNotAvailableException {
+        
+        <span class="comment">// Validate inputs</span>
+        <span class="keyword">if</span> (!ValidationUtility.isValidVehicleNumber(vehicleNumber)) {
+            <span class="keyword">throw new</span> IllegalArgumentException(<span class="string">"Invalid vehicle number format!"</span>);
+        }
+        <span class="keyword">if</span> (!ValidationUtility.isValidVehicleType(vehicleType)) {
+            <span class="keyword">throw new</span> IllegalArgumentException(<span class="string">"Invalid vehicle type! Allowed: BIKE, CAR, BUS"</span>);
+        }
+        <span class="keyword">if</span> (!ValidationUtility.isValidOwnerName(ownerName)) {
+            <span class="keyword">throw new</span> IllegalArgumentException(<span class="string">"Invalid owner name!"</span>);
+        }
+
+        <span class="comment">// Check if vehicle already exists</span>
+        <span class="keyword">if</span> (vehicleRepository.exists(vehicleNumber)) {
+            <span class="keyword">throw new</span> IllegalArgumentException(<span class="string">"Vehicle already exists!"</span>);
+        }
+
+        <span class="comment">// Check if vehicle is already parked</span>
+        <span class="keyword">if</span> (assignmentRepository.isVehicleParked(vehicleNumber)) {
+            <span class="keyword">throw new</span> IllegalArgumentException(<span class="string">"Vehicle is already parked!"</span>);
+        }
+
+        <span class="comment">// Find available slot</span>
+        List&lt;ParkingSlot&gt; availableSlots = slotRepository.findAvailableSlots();
+        <span class="keyword">if</span> (availableSlots.isEmpty()) {
+            <span class="keyword">throw new</span> SlotNotAvailableException(<span class="string">"Parking is full! No slots available."</span>);
+        }
+
+        <span class="comment">// Get first available slot</span>
+        ParkingSlot assignedSlot = availableSlots.get(0);
+        <span class="keyword">int</span> slotNumber = assignedSlot.getSlotNumber();
+
+        <span class="comment">// Create and save vehicle</span>
+        Vehicle vehicle = <span class="keyword">new</span> Vehicle(vehicleNumber.toUpperCase(), ownerName, vehicleType.toUpperCase());
+        vehicleRepository.save(vehicle);
+
+        <span class="comment">// Mark slot as occupied</span>
+        slotRepository.markOccupied(slotNumber);
+
+        <span class="comment">// Create assignment (bridge)</span>
+        ParkingAssignment assignment = <span class="keyword">new</span> ParkingAssignment(vehicleNumber.toUpperCase(), slotNumber);
+        assignmentRepository.assign(assignment);
+
+        System.out.println(<span class="string">"✅ Vehicle parked successfully!"</span>);
+        System.out.println(<span class="string">"📍 Allocated Slot: "</span> + slotNumber);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public double</span> <span class="method">removeVehicle</span>(String vehicleNumber) <span class="keyword">throws</span> VehicleNotFoundException {
+        <span class="keyword">if</span> (!ValidationUtility.isValidVehicleNumber(vehicleNumber)) {
+            <span class="keyword">throw new</span> IllegalArgumentException(<span class="string">"Invalid vehicle number format!"</span>);
+        }
+
+        String key = vehicleNumber.toUpperCase();
+
+        <span class="comment">// Check if vehicle is parked</span>
+        <span class="keyword">if</span> (!assignmentRepository.isVehicleParked(key)) {
+            <span class="keyword">throw new</span> VehicleNotFoundException(<span class="string">"Vehicle not parked: "</span> + vehicleNumber);
+        }
+
+        <span class="comment">// Get assignment and vehicle</span>
+        ParkingAssignment assignment = assignmentRepository.findByVehicleNumber(key)
+                .orElseThrow(() -> <span class="keyword">new</span> VehicleNotFoundException(<span class="string">"Assignment not found"</span>));
+        
+        Vehicle vehicle = vehicleRepository.findByNumber(key);
+        <span class="keyword">if</span> (vehicle == <span class="keyword">null</span>) {
+            <span class="keyword">throw new</span> VehicleNotFoundException(<span class="string">"Vehicle data not found"</span>);
+        }
+
+        <span class="keyword">int</span> slotNumber = assignment.getSlotNumber();
+
+        <span class="comment">// Calculate fee</span>
+        <span class="keyword">double</span> fee = ParkingUtility.calculateParkingFee(vehicle.getVehicleType(), vehicle.getEntryTime());
+
+        <span class="comment">// Remove assignment</span>
+        assignmentRepository.unassign(key);
+
+        <span class="comment">// Mark slot as available</span>
+        slotRepository.markAvailable(slotNumber);
+
+        <span class="comment">// Delete vehicle</span>
+        vehicleRepository.delete(key);
+
+        <span class="comment">// Generate receipt</span>
+        System.out.println(ParkingUtility.generateReceipt(vehicle, assignment, fee));
+        
+        <span class="keyword">return</span> fee;
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public</span> Vehicle <span class="method">searchVehicle</span>(String vehicleNumber) <span class="keyword">throws</span> VehicleNotFoundException {
+        <span class="keyword">if</span> (!ValidationUtility.isValidVehicleNumber(vehicleNumber)) {
+            <span class="keyword">throw new</span> IllegalArgumentException(<span class="string">"Invalid vehicle number format!"</span>);
+        }
+
+        Vehicle vehicle = vehicleRepository.findByNumber(vehicleNumber.toUpperCase());
+        <span class="keyword">if</span> (vehicle == <span class="keyword">null</span>) {
+            <span class="keyword">throw new</span> VehicleNotFoundException(<span class="string">"Vehicle not found: "</span> + vehicleNumber);
+        }
+        <span class="keyword">return</span> vehicle;
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public</span> List&lt;Vehicle&gt; <span class="method">viewAllVehicles</span>() {
+        List&lt;Vehicle&gt; allVehicles = vehicleRepository.findAll();
+        <span class="comment">// Filter only parked vehicles</span>
+        <span class="keyword">return</span> allVehicles.stream()
+            .filter(v -> assignmentRepository.isVehicleParked(v.getVehicleNumber()))
+            .collect(Collectors.toList());
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public int</span> <span class="method">availableSlots</span>() {
+        <span class="keyword">return</span> slotRepository.getAvailableCount();
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public double</span> <span class="method">calculateFee</span>(String vehicleNumber) <span class="keyword">throws</span> VehicleNotFoundException {
+        Vehicle vehicle = vehicleRepository.findByNumber(vehicleNumber.toUpperCase());
+        <span class="keyword">if</span> (vehicle == <span class="keyword">null</span>) {
+            <span class="keyword">throw new</span> VehicleNotFoundException(<span class="string">"Vehicle not found: "</span> + vehicleNumber);
+        }
+        <span class="keyword">return</span> ParkingUtility.calculateParkingFee(vehicle.getVehicleType(), vehicle.getEntryTime());
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public void</span> <span class="method">displayParkingStatus</span>() {
+        System.out.println(<span class="string">"\n========== PARKING STATUS =========="</span>);
+        System.out.println(<span class="string">"Total Slots: "</span> + slotRepository.getTotalSlots());
+        System.out.println(<span class="string">"Available Slots: "</span> + slotRepository.getAvailableCount());
+        System.out.println(<span class="string">"Occupied Slots: "</span> + assignmentRepository.getOccupiedCount());
+        System.out.println(<span class="string">"------------------------------------"</span>);
+        
+        List&lt;ParkingAssignment&gt; assignments = assignmentRepository.findAll();
+        <span class="keyword">if</span> (assignments.isEmpty()) {
+            System.out.println(<span class="string">"No vehicles parked."</span>);
+        } <span class="keyword">else</span> {
+            <span class="keyword">for</span> (ParkingAssignment assignment : assignments) {
+                Vehicle vehicle = vehicleRepository.findByNumber(assignment.getVehicleNumber());
+                <span class="keyword">if</span> (vehicle != <span class="keyword">null</span>) {
+                    System.out.printf(<span class="string">"Slot %d: %s | Owner: %s%n"</span>, 
+                        assignment.getSlotNumber(), 
+                        vehicle.getVehicleNumber(), 
+                        vehicle.getOwnerName()
+                    );
+                }
+            }
+        }
+        System.out.println(<span class="string">"====================================\n"</span>);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="keyword">public</span> Map&lt;String, Integer&gt; <span class="method">getParkingMap</span>() {
+        Map&lt;String, Integer&gt; parkingMap = <span class="keyword">new</span> HashMap&lt;&gt;();
+        <span class="keyword">for</span> (ParkingAssignment assignment : assignmentRepository.findAll()) {
+            parkingMap.put(assignment.getVehicleNumber(), assignment.getSlotNumber());
+        }
+        <span class="keyword">return</span> parkingMap;
+    }
+}</code></pre>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- LAYER 6: PRESENTATION -->
+        <!-- ============================================================ -->
+
+        <!-- ParkingApp.java -->
+        <div class="code-header">
+            <span>📁 presentation / ParkingApp.java <span class="layer-badge">Layer 6</span></span>
+            <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+        </div>
+        <div class="code-block" id="code-ParkingApp">
+            <pre><code><span class="keyword">package</span> com.parkingmanagement.presentation;
+
+<span class="keyword">import</span> com.parkingmanagement.model.Vehicle;
+<span class="keyword">import</span> com.parkingmanagement.service.ParkingService;
+<span class="keyword">import</span> com.parkingmanagement.service.ParkingServiceImpl;
+<span class="keyword">import</span> com.parkingmanagement.exception.SlotNotAvailableException;
+<span class="keyword">import</span> com.parkingmanagement.exception.VehicleNotFoundException;
+
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.Map;
+<span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">public class</span> <span class="class-name">ParkingApp</span> {
+    <span class="keyword">private static</span> ParkingService parkingService = <span class="keyword">new</span> ParkingServiceImpl();
+    <span class="keyword">private static</span> Scanner scanner = <span class="keyword">new</span> Scanner(System.in);
+
+    <span class="keyword">public static void</span> <span class="method">main</span>(String[] args) {
+        System.out.println(<span class="string">"🚗 Welcome to Parking Management System 🚗"</span>);
+        System.out.println(<span class="string">"📌 Decoupled Architecture - SOLID Principles"</span>);
+        
+        <span class="keyword">while</span> (<span class="keyword">true</span>) {
+            displayMenu();
+            <span class="keyword">int</span> choice = getIntInput(<span class="string">"Enter your choice: "</span>);
+            
+            <span class="keyword">try</span> {
+                <span class="keyword">switch</span> (choice) {
+                    <span class="keyword">case</span> 1: parkVehicle(); <span class="keyword">break</span>;
+                    <span class="keyword">case</span> 2: removeVehicle(); <span class="keyword">break</span>;
+                    <span class="keyword">case</span> 3: searchVehicle(); <span class="keyword">break</span>;
+                    <span class="keyword">case</span> 4: viewAllVehicles(); <span class="keyword">break</span>;
+                    <span class="keyword">case</span> 5: viewAvailableSlots(); <span class="keyword">break</span>;
+                    <span class="keyword">case</span> 6: calculateParkingFee(); <span class="keyword">break</span>;
+                    <span class="keyword">case</span> 7: showParkingMap(); <span class="keyword">break</span>;
+                    <span class="keyword">case</span> 8:
+                        System.out.println(<span class="string">"👋 Thank you for using the system. Goodbye!"</span>);
+                        System.exit(0);
+                    <span class="keyword">default</span>:
+                        System.out.println(<span class="string">"❌ Invalid choice! Please try again."</span>);
+                }
+            } <span class="keyword">catch</span> (IllegalArgumentException e) {
+                System.out.println(<span class="string">"❌ Error: "</span> + e.getMessage());
+            } <span class="keyword">catch</span> (SlotNotAvailableException e) {
+                System.out.println(<span class="string">"❌ "</span> + e.getMessage());
+            } <span class="keyword">catch</span> (VehicleNotFoundException e) {
+                System.out.println(<span class="string">"❌ "</span> + e.getMessage());
+            } <span class="keyword">catch</span> (Exception e) {
+                System.out.println(<span class="string">"❌ An unexpected error occurred: "</span> + e.getMessage());
+                e.printStackTrace();
+            }
+            
+            System.out.println(<span class="string">"\nPress Enter to continue..."</span>);
+            scanner.nextLine();
+            scanner.nextLine();
+        }
+    }
+
+    <span class="keyword">private static void</span> <span class="method">displayMenu</span>() {
+        System.out.println(<span class="string">"\n========= PARKING MANAGEMENT SYSTEM ========="</span>);
+        System.out.println(<span class="string">"1. Park Vehicle"</span>);
+        System.out.println(<span class="string">"2. Remove Vehicle"</span>);
+        System.out.println(<span class="string">"3. Search Vehicle"</span>);
+        System.out.println(<span class="string">"4. View All Vehicles"</span>);
+        System.out.println(<span class="string">"5. View Available Slots"</span>);
+        System.out.println(<span class="string">"6. Calculate Parking Fee"</span>);
+        System.out.println(<span class="string">"7. Show Parking Map (Vehicle → Slot)"</span>);
+        System.out.println(<span class="string">"8. Exit"</span>);
+        System.out.println(<span class="string">"============================================"</span>);
+    }
+
+    <span class="keyword">private static void</span> <span class="method">parkVehicle</span>() {
+        System.out.println(<span class="string">"\n--- Park Vehicle ---"</span>);
+        String vehicleNumber = getStringInput(<span class="string">"Enter Vehicle Number (e.g., UP32AB1234): "</span>);
+        String ownerName = getStringInput(<span class="string">"Enter Owner Name: "</span>);
+        String vehicleType = getStringInput(<span class="string">"Enter Vehicle Type (BIKE/CAR/BUS): "</span>);
+        parkingService.parkVehicle(vehicleNumber, ownerName, vehicleType);
+    }
+
+    <span class="keyword">private static void</span> <span class="method">removeVehicle</span>() {
+        System.out.println(<span class="string">"\n--- Remove Vehicle ---"</span>);
+        String vehicleNumber = getStringInput(<span class="string">"Enter Vehicle Number to remove: "</span>);
+        <span class="keyword">double</span> fee = parkingService.removeVehicle(vehicleNumber);
+        System.out.println(<span class="string">"✅ Vehicle removed successfully!"</span>);
+        System.out.printf(<span class="string">"💰 Total Fee: ₹%.2f\n"</span>, fee);
+    }
+
+    <span class="keyword">private static void</span> <span class="method">searchVehicle</span>() {
+        System.out.println(<span class="string">"\n--- Search Vehicle ---"</span>);
+        String vehicleNumber = getStringInput(<span class="string">"Enter Vehicle Number to search: "</span>);
+        Vehicle vehicle = parkingService.searchVehicle(vehicleNumber);
+        System.out.println(<span class="string">"\n✅ Vehicle Found:"</span>);
+        System.out.println(vehicle);
+    }
+
+    <span class="keyword">private static void</span> <span class="method">viewAllVehicles</span>() {
+        System.out.println(<span class="string">"\n--- All Parked Vehicles ---"</span>);
+        List&lt;Vehicle&gt; vehicles = parkingService.viewAllVehicles();
+        <span class="keyword">if</span> (vehicles.isEmpty()) {
+            System.out.println(<span class="string">"No vehicles currently parked."</span>);
+        } <span class="keyword">else</span> {
+            System.out.println(<span class="string">"\nTotal Vehicles: "</span> + vehicles.size());
+            <span class="keyword">for</span> (Vehicle v : vehicles) {
+                System.out.println(v);
+            }
+        }
+    }
+
+    <span class="keyword">private static void</span> <span class="method">viewAvailableSlots</span>() {
+        System.out.println(<span class="string">"\n--- Available Slots ---"</span>);
+        <span class="keyword">int</span> available = parkingService.availableSlots();
+        System.out.println(<span class="string">"Available Parking Slots: "</span> + available);
+        parkingService.displayParkingStatus();
+    }
+
+    <span class="keyword">private static void</span> <span class="method">calculateParkingFee</span>() {
+        System.out.println(<span class="string">"\n--- Calculate Parking Fee ---"</span>);
+        String vehicleNumber = getStringInput(<span class="string">"Enter Vehicle Number: "</span>);
+        <span class="keyword">double</span> fee = parkingService.calculateFee(vehicleNumber);
+        System.out.printf(<span class="string">"💰 Parking Fee: ₹%.2f\n"</span>, fee);
+    }
+
+    <span class="keyword">private static void</span> <span class="method">showParkingMap</span>() {
+        System.out.println(<span class="string">"\n--- Parking Map (Vehicle → Slot) ---"</span>);
+        Map&lt;String, Integer&gt; parkingMap = parkingService.getParkingMap();
+        <span class="keyword">if</span> (parkingMap.isEmpty()) {
+            System.out.println(<span class="string">"No vehicles parked."</span>);
+        } <span class="keyword">else</span> {
+            <span class="keyword">for</span> (Map.Entry&lt;String, Integer&gt; entry : parkingMap.entrySet()) {
+                System.out.printf(<span class="string">"Vehicle: %-12s → Slot: %d%n"</span>, entry.getKey(), entry.getValue());
+            }
+        }
+    }
+
+    <span class="keyword">private static</span> String <span class="method">getStringInput</span>(String prompt) {
+        System.out.print(prompt);
+        <span class="keyword">return</span> scanner.nextLine().trim();
+    }
+
+    <span class="keyword">private static int</span> <span class="method">getIntInput</span>(String prompt) {
+        System.out.print(prompt);
+        <span class="keyword">while</span> (!scanner.hasNextInt()) {
+            System.out.print(<span class="string">"Please enter a valid number: "</span>);
+            scanner.next();
+        }
+        <span class="keyword">int</span> input = scanner.nextInt();
+        scanner.nextLine();
+        <span class="keyword">return</span> input;
+    }
+}</code></pre>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>📚 Parking Management System - Decoupled Architecture</p>
+        <p style="font-size: 0.85rem; margin-top: 6px;">
+            Built with ❤️ following <strong>SOLID Principles</strong> and <strong>Separation of Concerns</strong>
+        </p>
+        <p style="font-size: 0.75rem; color: #a0aec0; margin-top: 6px;">
+            All code is open for educational use
+        </p>
+    </div>
+
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">✅ Copied to clipboard!</div>
+
+<script>
+    function copyCode(btn) {
+        const codeBlock = btn.closest('.code-header').nextElementSibling;
+        const codeText = codeBlock.querySelector('code').textContent;
+        
+        navigator.clipboard.writeText(codeText).then(() => {
+            showToast('✅ Code copied to clipboard!');
+        }).catch(() => {
+            const textarea = document.createElement('textarea');
+            textarea.value = codeText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('✅ Code copied to clipboard!');
+        });
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2500);
+    }
+
+    function downloadProject() {
+        const files = {
+            // Model Layer
+            'src/com/parkingmanagement/model/Vehicle.java': document.getElementById('code-Vehicle').querySelector('code').textContent,
+            'src/com/parkingmanagement/model/ParkingSlot.java': document.getElementById('code-ParkingSlot').querySelector('code').textContent,
+            'src/com/parkingmanagement/model/ParkingAssignment.java': document.getElementById('code-ParkingAssignment').querySelector('code').textContent,
+            
+            // Exception Layer
+            'src/com/parkingmanagement/exception/SlotNotAvailableException.java': document.getElementById('code-SlotNotAvailableException').querySelector('code').textContent,
+            'src/com/parkingmanagement/exception/VehicleNotFoundException.java': document.getElementById('code-VehicleNotFoundException').querySelector('code').textContent,
+            'src/com/parkingmanagement/exception/AssignmentNotFoundException.java': document.getElementById('code-AssignmentNotFoundException').querySelector('code').textContent,
+            
+            // Utility Layer
+            'src/com/parkingmanagement/utility/ParkingUtility.java': document.getElementById('code-ParkingUtility').querySelector('code').textContent,
+            'src/com/parkingmanagement/utility/ValidationUtility.java': document.getElementById('code-ValidationUtility').querySelector('code').textContent,
+            
+            // Repository Layer
+            'src/com/parkingmanagement/repository/VehicleRepository.java': document.getElementById('code-VehicleRepository').querySelector('code').textContent,
+            'src/com/parkingmanagement/repository/VehicleRepositoryImpl.java': document.getElementById('code-VehicleRepositoryImpl').querySelector('code').textContent,
+            'src/com/parkingmanagement/repository/ParkingSlotRepository.java': document.getElementById('code-ParkingSlotRepository').querySelector('code').textContent,
+            'src/com/parkingmanagement/repository/ParkingSlotRepositoryImpl.java': document.getElementById('code-ParkingSlotRepositoryImpl').querySelector('code').textContent,
+            'src/com/parkingmanagement/repository/ParkingAssignmentRepository.java': document.getElementById('code-ParkingAssignmentRepository').querySelector('code').textContent,
+            'src/com/parkingmanagement/repository/ParkingAssignmentRepositoryImpl.java': document.getElementById('code-ParkingAssignmentRepositoryImpl').querySelector('code').textContent,
+            
+            // Service Layer
+            'src/com/parkingmanagement/service/ParkingService.java': document.getElementById('code-ParkingService').querySelector('code').textContent,
+            'src/com/parkingmanagement/service/ParkingServiceImpl.java': document.getElementById('code-ParkingServiceImpl').querySelector('code').textContent,
+            
+            // Presentation Layer
+            'src/com/parkingmanagement/presentation/ParkingApp.java': document.getElementById('code-ParkingApp').querySelector('code').textContent,
+            
+            'README.md': '# Parking Management System - Decoupled Architecture\n\n## Design Principles\n- **Single Responsibility**: Each class has one reason to change\n- **Separation of Concerns**: Vehicle and ParkingSlot are independent\n- **Bridge Pattern**: ParkingAssignment connects vehicle ↔ slot\n- **Repository Pattern**: Each entity has its own repository\n\n## Architecture Layers (Bottom → Top)\n1. **Model** - Independent entities (Vehicle, ParkingSlot, ParkingAssignment)\n2. **Exception** - Custom exceptions\n3. **Utility** - Helper functions\n4. **Repository** - Data access (3 separate repositories)\n5. **Service** - Business logic\n6. **Presentation** - User interface\n\n## Key Decoupling Benefits\n- Vehicle has NO knowledge of slots\n- ParkingSlot has NO knowledge of vehicles\n- ParkingAssignment is the only class that knows the relationship\n- Each repository handles only one entity type\n\n## How to Run\n1. Import into any Java IDE\n2. Run `ParkingApp.java`\n3. Follow the menu instructions\n\n## Sample Vehicle Number Format\nUP32AB1234\nDL01XY5678\n\n## Allowed Vehicle Types\nBIKE, CAR, BUS',
+            
+            'instructions.txt': '=== PARKING MANAGEMENT SYSTEM - DECOUPLED ===\n\n🔑 Key Design Changes:\n1. Vehicle class - NO allocatedSlot field\n2. ParkingSlot class - NO vehicle reference\n3. ParkingAssignment - NEW bridge class\n4. 3 separate repositories (Vehicle, ParkingSlot, Assignment)\n\n📦 Package Order (Bottom → Top):\n1. model       - Vehicle, ParkingSlot, ParkingAssignment\n2. exception   - Custom exceptions\n3. utility     - Helper utilities\n4. repository  - 3 separate repositories\n5. service     - Business logic\n6. presentation - User interface\n\n🚀 To run:\n1. Open in IDE\n2. Run ParkingApp.java\n3. Follow menu\n\n📝 Sample: UP32AB1234 | Types: BIKE, CAR, BUS'
+        };
+
+        const script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+        script.onload = function() {
+            const zip = new JSZip();
+            for (const [path, content] of Object.entries(files)) {
+                zip.file(path, content);
+            }
+            zip.generateAsync({ type: 'blob' }).then(function(blob) {
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'ParkingSystem-Decoupled.zip';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(link.href);
+                showToast('📦 Download started!');
+            });
+        };
+        document.body.appendChild(script);
+    }
+</script>
+
+</body>
+</html>
